@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0E0B16">
+<title>Sheen</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="demo-bar" id="demo-bar" hidden>Demo with a made-up track, mastered by Sheen. You can listen and compare; uploading needs Sheen installed. <a href="../">About Sheen</a></div>
+
+<section id="login" class="login" hidden>
+  <img src="../logo.svg" alt="Sheen" width="180" height="48">
+  <form id="login-form">
+    <label>Password <input type="password" id="login-password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Sign in</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+</section>
+
+<div id="shell" class="shell" hidden>
+  <aside class="side">
+    <img src="../logo.svg" alt="Sheen" class="logo" width="130" height="35">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".wav,.aif,.aiff,.flac,.mp3,.m4a,.aac,.ogg,.opus,audio/*">
+      <b>Upload a mix</b>
+      <span>WAV, AIFF or FLAC is best. Up to 500 MB and 20 minutes.</span>
+    </label>
+    <p class="warn" id="no-ffmpeg" hidden>Sheen needs ffmpeg on this computer to read and master audio. See the README.</p>
+    <ul class="tracks" id="tracks" aria-label="Your tracks"></ul>
+    <button class="link" type="button" id="open-settings">Settings</button>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <section id="empty" class="empty-state" hidden>
+      <h1>Release-ready masters in minutes.</h1>
+      <p>Upload a finished mix. Sheen measures it, masters it in four styles to the loudness you choose, and lets you compare each one with the original before you download.</p>
+    </section>
+
+    <section id="track" hidden>
+      <div class="track-head">
+        <div><h1 id="t-name"></h1><p class="mute" id="t-sub"></p></div>
+        <button class="btn small" type="button" id="t-rename">Rename</button>
+      </div>
+      <div class="working" id="t-working" hidden><span class="spinner" aria-hidden="true"></span><span id="t-step"></span></div>
+      <p class="error" id="t-error" role="alert" hidden></p>
+
+      <div id="t-ready" hidden>
+        <div class="versions" role="group" aria-label="Listen to" id="versions"></div>
+        <div class="player">
+          <button class="play" type="button" id="play" aria-label="Play">▶</button>
+          <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas id="wave-canvas" width="1200" height="160"></canvas><span class="head" id="playhead"></span></div>
+          <span class="time num" id="time">0:00</span>
+        </div>
+        <label class="check"><input type="checkbox" id="match" checked> Match loudness when comparing <span class="hint">so a louder version doesn't just sound better because it's louder</span></label>
+        <audio id="audio" preload="auto"></audio>
+
+        <div class="grid">
+          <div class="card"><h2>Loudness</h2><table class="readings"><thead><tr><th></th><th class="n">LUFS</th><th class="n">Peak dBTP</th><th class="n">Range LU</th></tr></thead><tbody id="readings"></tbody></table>
+            <p class="hint" id="target-note"></p></div>
+          <div class="card"><h2>EQ in <span id="eq-style"></span></h2><div class="eq" id="eq" role="img"></div><div class="eq-labels" id="eq-labels" aria-hidden="true"></div>
+            <p class="hint">How much each octave was lifted or cut, in dB. The EQ moves your mix part of the way towards a balanced tone, or towards your reference track, then adds the style.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>Download</h2>
+          <ul class="downloads" id="downloads"></ul>
+        </div>
+
+        <form class="card form" id="again">
+          <h2>Master again</h2>
+          <div class="row">
+            <label>Loudness <select id="a-target"></select></label>
+            <label>Peak ceiling <select id="a-ceiling"><option value="-1">-1.0 dBTP (recommended)</option><option value="-2">-2.0 dBTP (safest for MP3 and AAC)</option><option value="-0.5">-0.5 dBTP</option></select></label>
+          </div>
+          <fieldset class="styles"><legend>Styles</legend><div id="a-styles"></div></fieldset>
+          <div class="ref">
+            <b>Reference track</b> <span class="hint">Optional. A released song whose sound you like: Sheen matches its tone instead of the usual balance.</span>
+            <div id="a-ref"></div>
+            <input type="file" id="ref-file" accept=".wav,.aif,.aiff,.flac,.mp3,.m4a,.aac,.ogg,.opus,audio/*" aria-label="Choose a reference track">
+          </div>
+          <div class="row-acts"><button class="btn primary" type="submit">Master again</button><button class="btn danger" type="button" id="t-delete">Delete track</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="settings" hidden>
+      <h1>Settings</h1>
+      <form class="card form" id="settings-form">
+        <p class="mute">These are used for each new upload. You can change them for any track afterwards.</p>
+        <div class="row">
+          <label>Loudness <select id="s-target"></select></label>
+          <label>Peak ceiling <select id="s-ceiling"><option value="-1">-1.0 dBTP (recommended)</option><option value="-2">-2.0 dBTP (safest for MP3 and AAC)</option><option value="-0.5">-0.5 dBTP</option></select></label>
+        </div>
+        <div class="row-acts"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="sign-out" hidden>Sign out</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<p class="toast" id="toast" role="status" hidden></p>
+<script src="app.js"></script>
+</body>
+</html>

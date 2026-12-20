@@ -1,0 +1,33 @@
+{
+  "name": "sheen",
+  "version": "1.0.0",
+  "description": "Release-ready masters of your mixes in minutes. Sheen measures your mix, masters it in four styles to a loudness you choose, lets you compare them with the original, and gives you WAV and MP3 files ready for your distributor. You host it.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "author": "Aman Dudeja (https://amandudeja.com)",
+  "homepage": "https://github.com/amancollective/sheen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amancollective/sheen.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amancollective/sheen/issues"
+  },
+  "keywords": [
+    "audio-mastering",
+    "music",
+    "loudness",
+    "lufs",
+    "ffmpeg",
+    "self-hosted"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

@@ -1,0 +1,21 @@
+# Lets "Deploy to Render" set up Sheen in a few clicks. It builds the Docker image
+# (which has ffmpeg) and keeps your mixes and masters on a disk, which needs one of
+# Render's paid plans. A four-minute song and its masters take about 400 MB: raise the disk size
+# if you keep many.
+services:
+  - type: web
+    name: sheen
+    runtime: docker
+    plan: standard
+    healthCheckPath: /health
+    disk:
+      name: sheen-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: SHEEN_PASSWORD
+        generateValue: true
+      - key: SHEEN_SECRET
+        generateValue: true
+      - key: SHEEN_TRUST_PROXY
+        value: "1"
